@@ -24,7 +24,30 @@ const handleBetterAuth: Handle = async ({ event, resolve }) => {
 		event.locals.user = session.user;
 	}
 
-	return svelteKitHandler({ event, resolve, auth, building });
+	const response = await svelteKitHandler({ event, resolve, auth, building });
+	return navigationRedirect(event.request, event.url, response);
 };
+
+async function navigationRedirect(request: Request, url: URL, response: Response) {
+	if (
+		request.method !== 'GET' ||
+		url.pathname !== '/api/auth/oauth2/authorize' ||
+		request.headers.get('sec-fetch-dest') !== 'document' ||
+		!response.headers.get('content-type')?.includes('application/json')
+	) {
+		return response;
+	}
+	const body = await response
+		.clone()
+		.json()
+		.catch(() => null);
+	if (body?.redirect !== true || typeof body.url !== 'string') return response;
+
+	const headers = new Headers(response.headers);
+	headers.delete('content-type');
+	headers.delete('content-length');
+	headers.set('location', body.url);
+	return new Response(null, { status: 302, headers });
+}
 
 export const handle: Handle = handleBetterAuth;
