@@ -92,6 +92,35 @@
 	<Notice tone="success">{form.notice}</Notice>
 {/if}
 
+{#if data.staff}
+	{@const person = data.users.find((p) => p.id === data.staff?.subject)}
+	<section class="flex flex-col gap-3 border-b pb-5">
+		<h2 class="ph-subheadline">Staff role review</h2>
+		{#if !person}
+			<p>That account could not be found.</p>
+		{:else if person.banned || person.id === data.me || hasRole(person.role, 'admin')}
+			<p>Review @{person.username} in Users. Staff cannot change this account.</p>
+		{:else if hasRole(person.role, 'organizer') === data.staff.organizer}
+			<p>@{person.username} already has the proposed organizer status.</p>
+		{:else}
+			<p>{person.name} (@{person.username}) · {person.email}</p>
+			<p>
+				{data.staff.organizer
+					? 'Grant organizer access and include this account in directory queries.'
+					: 'Remove organizer access and revoke active OAuth tokens.'}
+			</p>
+			<form method="post" action="?/staff">
+				<input type="hidden" name="userId" value={person.id} />
+				<input type="hidden" name="organizer" value={data.staff.organizer ? '1' : '0'} />
+				<Button type="submit" size="sm"
+					>{data.staff.organizer ? 'Confirm organizer access' : 'Confirm removal'}</Button
+				>
+			</form>
+		{/if}
+		<a class="underline" href="https://staff.purduehackers.com/roster">Return to Staff</a>
+	</section>
+{/if}
+
 <nav aria-label="Filter people" class="grid grid-cols-2 gap-3 sm:grid-cols-3">
 	{#each TILES as tile, i (tile.label)}
 		{@const active = data.filter === tile.filter}

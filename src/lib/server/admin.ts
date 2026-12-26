@@ -44,7 +44,7 @@ function searchFor(query: string) {
 		: undefined;
 }
 
-export async function listUsers(query: string, filter: UserFilter | null) {
+export async function listUsers(query: string, filter: UserFilter | null, subject?: string | null) {
 	const people = await db
 		.select({
 			id: user.id,
@@ -60,7 +60,9 @@ export async function listUsers(query: string, filter: UserFilter | null) {
 			createdAt: user.createdAt
 		})
 		.from(user)
-		.where(and(searchFor(query), filter ? FILTERS[filter]() : undefined))
+		.where(
+			subject ? eq(user.id, subject) : and(searchFor(query), filter ? FILTERS[filter]() : undefined)
+		)
 		.orderBy(desc(user.createdAt))
 		.limit(50);
 
@@ -147,12 +149,23 @@ function audit(tx: Tx, actor: Actor, target: { id: string; username: string }) {
 		});
 }
 
-export async function setRoles(actor: Actor, targetId: string, values: string[]) {
+export async function setRoles(
+	actor: Actor,
+	targetId: string,
+	values: string[],
+	organizerOnly = false
+) {
 	if (!values.every(isAssignedRole)) throw new AdminError('That is not a role you can assign.');
 	const role = serializeRoles(toRoles(values));
 
 	const username = await db.transaction(async (tx) => {
 		const target = await findTarget(tx, actor, targetId);
+		if (
+			organizerOnly &&
+			(target.banned || rolesOf(target).includes('admin') || values.includes('admin'))
+		) {
+			throw new AdminError('Review this account in Users before changing its roles.');
+		}
 		const from = target.role;
 		if (from === role) return target.username;
 		const previous = rolesOf(target);

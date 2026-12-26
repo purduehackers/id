@@ -17,16 +17,22 @@ import { PassportError, assignPassport, passportsOf } from '$lib/server/passport
 export const load: PageServerLoad = async (event) => {
 	const admin = requireAdmin(event);
 	const query = event.url.searchParams.get('q') ?? '';
+	const subject = event.url.searchParams.get('staff');
+	const proposed = event.url.searchParams.get('organizer');
 	const rawFilter = event.url.searchParams.get('filter');
 	const filter = isUserFilter(rawFilter) ? rawFilter : null;
 
 	const [people, counts, events] = await Promise.all([
-		listUsers(query, filter),
+		listUsers(query, filter, subject),
 		countUsers(query),
 		recentEvents()
 	]);
 
 	return {
+		staff:
+			subject && (proposed === '1' || proposed === '0')
+				? { subject, organizer: proposed === '1' }
+				: null,
 		query,
 		filter,
 		counts,
@@ -70,6 +76,12 @@ async function run(event: Parameters<Actions[string]>[0], change: Change) {
 }
 
 export const actions: Actions = {
+	staff: (event) =>
+		run(event, (admin, userId, form) => {
+			const proposed = form.get('organizer');
+			if (proposed !== '1' && proposed !== '0') throw new AdminError('Choose an organizer role.');
+			return setRoles(admin, userId, proposed === '1' ? ['organizer'] : [], true);
+		}),
 	roles: (event) =>
 		run(event, (admin, userId, formData) =>
 			setRoles(admin, userId, formData.getAll('role').map(String))
