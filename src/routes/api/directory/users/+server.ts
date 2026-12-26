@@ -1,3 +1,4 @@
+import { organizerEmail } from '$lib/server/organizer-email';
 import { json } from '@sveltejs/kit';
 import { and, asc, eq, gt, inArray, or, sql } from 'drizzle-orm';
 import type { RequestHandler } from './$types';
@@ -136,6 +137,7 @@ export const GET: RequestHandler = async ({ request, url }) => {
 				roles: rolesOf(row),
 				graduation_year: row.graduationTerm === null ? null : termYear(row.graduationTerm),
 				banned: row.banned,
+				...organizerEmail(scopes, row),
 				...(withContact && {
 					email: row.email,
 					email_verified: row.emailVerified,

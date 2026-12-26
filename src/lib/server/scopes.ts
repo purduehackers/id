@@ -13,9 +13,14 @@ export type Scope =
 	| PassportScope;
 
 export type DirectoryScope =
-	'directory:roles' | 'directory:contact' | 'directory:discord' | 'directory:github';
+	| 'directory:organizer-email'
+	| 'directory:roles'
+	| 'directory:contact'
+	| 'directory:discord'
+	| 'directory:github';
 export const DIRECTORY_SCOPES: DirectoryScope[] = [
 	'directory:roles',
+	'directory:organizer-email',
 	'directory:contact',
 	'directory:discord',
 	'directory:github'
@@ -68,6 +73,7 @@ export const SCOPE_DESCRIPTIONS: Record<string, string> = {
 	apps: 'See and manage the applications you made',
 	admin: 'If you are an admin, find members and decide directory access',
 	'directory:roles': "See every member's username, name, roles and public information",
+	'directory:organizer-email': 'Read verified primary email addresses for active organizers',
 	'directory:contact': "See every member's email address and phone number",
 	'directory:discord': "See every member's linked Discord account",
 	'directory:github': "See every member's linked GitHub accounts",

@@ -78,6 +78,13 @@
       "when": 1795469201669,
       "tag": "0010_passport_reference",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1798299802952,
+      "tag": "0011_staff_organizer_email",
+      "breakpoints": true
     }
   ]
 }
