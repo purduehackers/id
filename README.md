@@ -1,46 +1,16 @@
 # Purdue Hackers ID
 
-Add **Sign in with Purdue Hackers ID** to your project with your coding agent.
-Read the [setup guide](https://id.purduehackers.com/install.md) or paste this
-prompt into an agent in the project you want to connect.
+To add **Sign in with Purdue Hackers ID**, open your project in Codex, Claude Code or Cursor and paste this prompt.
 
 ```text
-Add Sign in with Purdue Hackers ID to this project. Read
-https://id.purduehackers.com/install.md and inspect the project's existing auth
-code before making changes. Connect https://id.purduehackers.com/mcp using this
-agent's MCP settings and pause for me to sign in with my ID in the browser.
-
-Use list_my_apps to check for an existing registration. Show me the proposed
-application name, exact callback URLs, public or confidential client type,
-and scopes. Ask me to approve those settings before calling create_app.
-For a confidential app, ask whether I want to create it in the ID dashboard
-so the secret stays out of the agent session. Never print or commit secrets.
-
-Use the project's existing OIDC library and auth conventions to implement
-sign-in with the registered app. Run the project checks and tell me what you
-verified and which browser sign-in step still needs me, if any.
+Add Sign in with Purdue Hackers ID to this project. Follow
+https://id.purduehackers.com/install.md and use the ID MCP server.
+Let me sign in in the browser. Check for an existing app and confirm the
+settings with me before creating one. Wire up sign-in and test the callback
+and session. Keep secrets out of chat and source control.
 ```
 
-You can also register a client in the [Applications dashboard](https://id.purduehackers.com/applications)
-and connect any OIDC library to `https://id.purduehackers.com/api/auth`.
-
-## Develop ID locally
-
-Install **Deno** and **Node.js 22.17 or later**. Deno runs the project tasks,
-and Node.js runs the XMCP compiler.
-
-```sh
-cp .env.example .env
-
-deno install
-deno task db:push
-deno task dev
-```
-
-Set `ORIGIN` to your local server URL (such as `http://localhost:5173`) to
-enable the MCP endpoint locally. The build runs the XMCP SvelteKit adapter
-before Vite. The server uses an ID OAuth access token with the MCP URL as its
-audience. OAuth scopes and ID roles determine which tools are available.
+The [setup guide](https://id.purduehackers.com/install.md) includes connection commands and an example registration. You can also [register an application manually](https://id.purduehackers.com/applications) and use the issuer `https://id.purduehackers.com/api/auth`.
 
 ## OIDC example
 
@@ -104,3 +74,21 @@ export async function GET({ cookies, url }) {
 If your application is confidential, use `client.ClientSecretBasic(secret)` instead of `client.None()`.
 
 There's another example in `examples/demo-client` that doesn't rely on external dependencies, although it is significantly larger (200+ LOC) than this.
+
+## Develop ID locally
+
+Install **Deno** and **Node.js 22.17 or later**. Deno runs the project tasks,
+and Node.js runs the XMCP compiler.
+
+```sh
+cp .env.example .env
+# Set ORIGIN and BETTER_AUTH_SECRET in .env before starting.
+deno install
+deno task db:push
+deno task dev
+```
+
+Set `ORIGIN` to your local server URL (such as `http://localhost:5173`) to
+enable the MCP endpoint locally. The build runs the XMCP SvelteKit adapter
+before Vite. The server uses an ID OAuth access token with the MCP URL as its
+audience. OAuth scopes and ID roles determine which tools are available.
