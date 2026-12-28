@@ -31,3 +31,6 @@ scripts/*
 *.db-wal
 .env*
 !.env.example
+
+/.xmcp/
+/xmcp-env.d.ts

@@ -1,10 +1,33 @@
-# 🦑 squid
+# Purdue Hackers ID
 
-The new Purdue Hackers ID, an OIDC provider that other apps can sign in.
+Add **Sign in with Purdue Hackers ID** to your project with your coding agent.
+Read the [setup guide](https://id.purduehackers.com/install.md) or paste this
+prompt into an agent in the project you want to connect.
 
-## Setup
+```text
+Add Sign in with Purdue Hackers ID to this project. Read
+https://id.purduehackers.com/install.md and inspect the project's existing auth
+code before making changes. Connect https://id.purduehackers.com/mcp using this
+agent's MCP settings and pause for me to sign in with my ID in the browser.
 
-You can run and build with **Deno**:
+Use list_my_apps to check for an existing registration. Show me the proposed
+application name, exact callback URLs, public or confidential client type,
+and scopes. Ask me to approve those settings before calling create_app.
+For a confidential app, ask whether I want to create it in the ID dashboard
+so the secret stays out of the agent session. Never print or commit secrets.
+
+Use the project's existing OIDC library and auth conventions to implement
+sign-in with the registered app. Run the project checks and tell me what you
+verified and which browser sign-in step still needs me, if any.
+```
+
+You can also register a client in the [Applications dashboard](https://id.purduehackers.com/applications)
+and connect any OIDC library to `https://id.purduehackers.com/api/auth`.
+
+## Develop ID locally
+
+Install **Deno** and **Node.js 22.17 or later**. Deno runs the project tasks,
+and Node.js runs the XMCP compiler.
 
 ```sh
 cp .env.example .env
@@ -14,11 +37,15 @@ deno task db:push
 deno task dev
 ```
 
-## Usage
+Set `ORIGIN` to your local server URL (such as `http://localhost:5173`) to
+enable the MCP endpoint locally. The build runs the XMCP SvelteKit adapter
+before Vite. The server uses an ID OAuth access token with the MCP URL as its
+audience. OAuth scopes and ID roles determine which tools are available.
 
-To create a client that uses ID as a way of logging in, first go to ID's dashboard and create an application. There, you will input your application's name, scopes and redirect url.
+## OIDC example
 
-In turn, you will receive a client id to use it in whatever client you are using. Any OIDC client can use the issuer `https://id.purduehackers.com/api/auth`, this is an example with [`openid-client`](https://github.com/panva/openid-client) in a SvelteKit website:
+This SvelteKit example uses [openid-client](https://github.com/panva/openid-client)
+and a public client. Replace `my-app` with the registered client ID.
 
 ```ts
 // src/lib/server/oidc.ts
@@ -77,17 +104,3 @@ export async function GET({ cookies, url }) {
 If your application is confidential, use `client.ClientSecretBasic(secret)` instead of `client.None()`.
 
 There's another example in `examples/demo-client` that doesn't rely on external dependencies, although it is significantly larger (200+ LOC) than this.
-
-## MCP server
-
-ID has a remote MCP server at `https://id.purduehackers.com/mcp`.
-
-```sh
-claude mcp add --transport http purduehackers https://id.purduehackers.com/mcp
-```
-
-Access tokens must have the audience `https://id.purduehackers.com/mcp`.
-
-Migration `0006_directory_github_scope.sql` extends the existing directory
-resource's allowed scopes without changing client grants. New resource setup and
-the application/admin scope selectors use the shared `DIRECTORY_SCOPES` catalog.
