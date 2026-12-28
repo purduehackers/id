@@ -31,6 +31,8 @@ export type PassportScope = 'passports:issue';
 export const PASSPORT_SCOPES: PassportScope[] = ['passports:issue'];
 export const PASSPORT_RESOURCE = 'https://id.purduehackers.com/api/passports';
 
+export const MCP_CONNECT_SCOPES = ['apps', 'offline_access'] as const;
+
 export const MCP_SCOPES: Scope[] = [
 	'openid',
 	'profile',

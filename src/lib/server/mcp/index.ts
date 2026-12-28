@@ -1,18 +1,13 @@
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
+import { xmcpHandler } from '../../../../.xmcp/adapter/index.js';
 import { eq } from 'drizzle-orm';
 import { bearerToken, verifyAccessToken } from '$lib/server/bearer';
 import { db } from '$lib/server/db';
 import { user } from '$lib/server/db/schema';
 import { grantIsActive } from '$lib/server/grants';
 import { MCP_RESOURCE, issuerFor } from '$lib/server/origin';
-import { MCP_SCOPES } from '$lib/server/scopes';
+import { MCP_CONNECT_SCOPES } from '$lib/server/scopes';
 import { hasRole } from '$lib/roles';
-import { registerAdminTools } from './admin';
-import { registerAppTools } from './apps';
 import { asMember } from './as-member';
-import { MCP_SERVER_INFO } from './server-card';
-import { registerMemberTools } from './member';
 import type { Caller } from './result';
 
 export const PROTECTED_RESOURCE_PATH = '/.well-known/oauth-protected-resource/mcp';
@@ -22,7 +17,7 @@ function challenge(
 	status: 401 | 403,
 	error: string | null,
 	description: string,
-	scopes: readonly string[] = MCP_SCOPES
+	scopes: readonly string[] = MCP_CONNECT_SCOPES
 ) {
 	const params = [
 		error && `error="${error}"`,
@@ -36,7 +31,10 @@ function challenge(
 	);
 }
 
-async function authenticate(request: Request, resource: string): Promise<Caller | Response> {
+async function authenticate(
+	request: Request,
+	resource: string
+): Promise<{ caller: Caller; token: string } | Response> {
 	const url = new URL(request.url);
 	const token = bearerToken(request);
 	if (!token) return challenge(url, 401, null, 'Sign in with your Purdue Hackers ID.');
@@ -65,38 +63,25 @@ async function authenticate(request: Request, resource: string): Promise<Caller 
 	const admin =
 		row?.username && hasRole(row.role, 'admin') ? { id: userId, username: row.username } : null;
 
-	return { userId, clientId, issuer: issuerFor(url), scopes, member: asMember(userId), admin };
-}
-
-function buildServer(caller: Caller) {
-	const server = new McpServer(
-		{ ...MCP_SERVER_INFO, websiteUrl: new URL(caller.issuer).origin },
-		{
-			instructions:
-				'Tools for the Purdue Hackers ID of the signed-in member. ' +
-				'Member tools show and change the profile, signed-in devices and authorized apps. ' +
-				'Developer tools manage the OAuth applications that the member made, with their webhooks. ' +
-				'Admin tools find members and decide directory access; only admins get them. ' +
-				'Confirm with the member before you use a write tool.'
-		}
-	);
-
-	registerMemberTools(server, caller);
-	registerAppTools(server, caller);
-	registerAdminTools(server, caller);
-	return server;
+	if (!row) return challenge(url, 401, 'invalid_token', 'This ID account is unavailable.');
+	return {
+		token,
+		caller: { userId, clientId, issuer: issuerFor(url), scopes, member: asMember(userId), admin }
+	};
 }
 
 export async function handleMcpRequest(request: Request): Promise<Response> {
 	if (!MCP_RESOURCE) return new Response('Not Found', { status: 404 });
-	const caller = await authenticate(request, MCP_RESOURCE);
-	if (caller instanceof Response) return caller;
+	const result = await authenticate(request, MCP_RESOURCE);
+	if (result instanceof Response) return result;
 
-	const server = buildServer(caller);
-	const transport = new WebStandardStreamableHTTPServerTransport({
-		sessionIdGenerator: undefined,
-		enableJsonResponse: true
+	const { caller, token } = result;
+	return xmcpHandler(request, {
+		authInfo: {
+			token,
+			clientId: caller.clientId,
+			scopes: [...caller.scopes],
+			extra: { caller }
+		}
 	});
-	await server.connect(transport);
-	return transport.handleRequest(request);
 }

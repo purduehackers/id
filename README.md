@@ -1,24 +1,17 @@
-# 🦑 squid
+# Purdue Hackers ID
 
-The new Purdue Hackers ID, an OIDC provider that other apps can sign in.
+Open your project in Codex, Claude Code or Cursor and paste this prompt.
 
-## Setup
-
-You can run and build with **Deno**:
-
-```sh
-cp .env.example .env
-
-deno install
-deno task db:push
-deno task dev
+```text
+Add Purdue Hackers ID sign-in to this project using https://id.purduehackers.com/install.md
 ```
 
-## Usage
+The [setup guide](https://id.purduehackers.com/install.md) includes connection commands and an example registration. You can also [register an application manually](https://id.purduehackers.com/applications) and use the issuer `https://id.purduehackers.com/api/auth`.
 
-To create a client that uses ID as a way of logging in, first go to ID's dashboard and create an application. There, you will input your application's name, scopes and redirect url.
+## OIDC example
 
-In turn, you will receive a client id to use it in whatever client you are using. Any OIDC client can use the issuer `https://id.purduehackers.com/api/auth`, this is an example with [`openid-client`](https://github.com/panva/openid-client) in a SvelteKit website:
+This SvelteKit example uses [openid-client](https://github.com/panva/openid-client)
+and a public client. Replace `my-app` with the registered client ID.
 
 ```ts
 // src/lib/server/oidc.ts
@@ -78,16 +71,20 @@ If your application is confidential, use `client.ClientSecretBasic(secret)` inst
 
 There's another example in `examples/demo-client` that doesn't rely on external dependencies, although it is significantly larger (200+ LOC) than this.
 
-## MCP server
+## Develop ID locally
 
-ID has a remote MCP server at `https://id.purduehackers.com/mcp`.
+Install **Deno** and **Node.js 22.17 or later**. Deno runs the project tasks,
+and Node.js runs the XMCP compiler.
 
 ```sh
-claude mcp add --transport http purduehackers https://id.purduehackers.com/mcp
+cp .env.example .env
+# Set ORIGIN and BETTER_AUTH_SECRET in .env before starting.
+deno install
+deno task db:push
+deno task dev
 ```
 
-Access tokens must have the audience `https://id.purduehackers.com/mcp`.
-
-Migration `0006_directory_github_scope.sql` extends the existing directory
-resource's allowed scopes without changing client grants. New resource setup and
-the application/admin scope selectors use the shared `DIRECTORY_SCOPES` catalog.
+Set `ORIGIN` to your local server URL (such as `http://localhost:5173`) to
+enable the MCP endpoint locally. The build runs the XMCP SvelteKit adapter
+before Vite. The server uses an ID OAuth access token with the MCP URL as its
+audience. OAuth scopes and ID roles determine which tools are available.

@@ -1,15 +1,15 @@
 {
 	"name": "squid",
 	"private": true,
-	"version": "0.0.1",
+	"version": "1.0.0",
 	"type": "module",
 	"scripts": {
-		"dev": "vite dev",
-		"build": "vite build && if [ \"$VERCEL_ENV\" = \"production\" ]; then drizzle-kit migrate; fi",
+		"dev": "XMCP_TELEMETRY_DISABLED=true node ./node_modules/xmcp/dist/cli.js build && vite dev",
+		"build": "XMCP_TELEMETRY_DISABLED=true node ./node_modules/xmcp/dist/cli.js build && vite build && sh -c 'if [ \"$VERCEL_ENV\" = \"production\" ]; then drizzle-kit migrate; fi'",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"check": "XMCP_TELEMETRY_DISABLED=true node ./node_modules/xmcp/dist/cli.js build && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "XMCP_TELEMETRY_DISABLED=true node ./node_modules/xmcp/dist/cli.js build && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"db:push": "drizzle-kit push",
@@ -38,6 +38,7 @@
 		"@types/node": "^24",
 		"@vercel/blob": "^2.8.2",
 		"@vercel/functions": "^3.9.11",
+		"@xmcp-dev/compiler": "1.17.0",
 		"auth": "1.7.15",
 		"better-auth": "1.7.15",
 		"country-flag-icons": "^1.6.20",
@@ -57,6 +58,7 @@
 		"typescript": "^6.0.3",
 		"typescript-eslint": "^8.60.1",
 		"vite": "^8.0.16",
+		"xmcp": "1.17.0",
 		"zod": "^4.6.7"
 	}
 }
