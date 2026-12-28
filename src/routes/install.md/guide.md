@@ -44,7 +44,7 @@ Click **Connect**. This registration lets Cursor connect to the MCP server. The 
 
 ### Authorize access
 
-Let the member sign in to ID in the browser. The `apps` scope lets the agent manage the member's applications. `offline_access` lets it refresh that connection. Keep passwords, verification codes and tokens out of chat.
+Let the member sign in to ID in the browser. Request `apps` to manage applications and `offline_access` to refresh the connection.
 
 If tools are missing, reload the agent's MCP connection or start a new session. If `create_app` is missing after sign-in, reconnect with `apps`. The member can revoke this connection in [Authorized apps]({{origin}}/authorized).
 
@@ -53,7 +53,7 @@ If tools are missing, reload the agent's MCP connection or start a new session. 
 1. Call `list_my_apps`. Compare the project's configured client ID and callback URLs with existing registrations. Use `get_app` with the matching `app_id` to confirm the settings. Reuse a match. After a timeout, check the list again before retrying.
 2. Show the member the proposed name, exact callback URLs, client type and scopes. Get approval before creating or changing an application. Use HTTPS for deployed web callbacks and HTTP only for loopback development. Include the port and the exact path the auth library handles.
 3. Start with `openid`. Add `profile` for a name or avatar and `email` if the application uses email. Ordinary sign-in needs none of the agent's application-management permissions.
-4. For a browser-only or native app, use a public client. For a backend that can store a secret, use a confidential client. Explain that `create_app` returns its one-time secret in the MCP result. Offer [manual registration]({{origin}}/applications) if the member wants to put the secret directly into a secret manager.
+4. Use a public client for browser-only and native apps. For a backend, use a confidential client and save the one-time `clientSecret` from `create_app` in the server environment.
 5. Call `create_app` with the approved settings. For example, a public web client could use the following arguments.
 
 ```json
@@ -69,6 +69,6 @@ For a CLI without a browser callback, use `device: true` and `redirect_uris: []`
 
 ## Implement and verify sign-in
 
-- Configure the returned `clientId` with issuer `{{origin}}/api/auth`. Use [OIDC discovery]({{origin}}/api/auth/.well-known/openid-configuration) for endpoints and signing keys. Public clients use `none` for token endpoint authentication. Confidential clients use `client_secret_basic`. Keep `clientSecret` in server-side configuration and out of logs, commits and browser bundles.
+- Configure the returned `clientId` with issuer `{{origin}}/api/auth`. Use [OIDC discovery]({{origin}}/api/auth/.well-known/openid-configuration) for endpoints and signing keys. Public clients use `none` for token endpoint authentication. Confidential clients use `client_secret_basic`.
 - For browser sign-in, use authorization code with PKCE (S256). Use the OIDC library to validate state and the ID token, including issuer and audience. Identify accounts by issuer and subject (`iss`, `sub`). Establish a session using the project's usual mechanism.
 - Run the project's checks. Start the app, follow sign-in through consent and the registered callback, verify the signed-in session, then sign out. Report what passed and any step that still needs the member.

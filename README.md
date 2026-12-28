@@ -1,13 +1,9 @@
 # Purdue Hackers ID
 
-To add **Sign in with Purdue Hackers ID**, open your project in Codex, Claude Code or Cursor and paste this prompt.
+Open your project in Codex, Claude Code or Cursor and paste this prompt.
 
 ```text
-Add Sign in with Purdue Hackers ID to this project. Follow
-https://id.purduehackers.com/install.md and use the ID MCP server.
-Let me sign in in the browser. Check for an existing app and confirm the
-settings with me before creating one. Wire up sign-in and test the callback
-and session. Keep secrets out of chat and source control.
+Add Purdue Hackers ID sign-in to this project using https://id.purduehackers.com/install.md
 ```
 
 The [setup guide](https://id.purduehackers.com/install.md) includes connection commands and an example registration. You can also [register an application manually](https://id.purduehackers.com/applications) and use the issuer `https://id.purduehackers.com/api/auth`.
