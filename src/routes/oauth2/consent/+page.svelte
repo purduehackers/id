@@ -14,15 +14,30 @@
 	const granted = $derived(form && 'granted' in form ? form.granted : null);
 
 	let timer: ReturnType<typeof setTimeout> | undefined;
+	let leaving = false;
+
+	function leave(event?: MouseEvent) {
+		event?.preventDefault();
+		clearTimeout(timer);
+		if (leaving || !granted) return;
+		leaving = true;
+		location.assign(granted);
+	}
+
+	function onpageshow(event: PageTransitionEvent) {
+		if (event.persisted) leaving = false;
+	}
 
 	// The meta refresh is the no-JS fallback.
 	$effect(() => {
 		if (!granted) return;
 		const quick = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		timer = setTimeout(() => location.assign(granted), quick ? 400 : 1400);
+		timer = setTimeout(() => leave(), quick ? 400 : 1400);
 		return () => clearTimeout(timer);
 	});
 </script>
+
+<svelte:window {onpageshow} />
 
 <svelte:head>
 	<title>Authorize {data.clientName} - Purdue Hackers ID</title>
@@ -35,7 +50,7 @@
 		<p class="flex enter flex-wrap items-center gap-x-3 gap-y-1" style="--i: 6">
 			Taking you back to {data.clientName}.
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the app's redirect URI, same tab -->
-			<a href={granted} class="ph-link" onclick={() => clearTimeout(timer)}>Continue now</a>
+			<a href={granted} class="ph-link" onclick={leave}>Continue now</a>
 		</p>
 	{:else}
 		<PageTitle title="Authorize {data.clientName}">It is asking to:</PageTitle>
